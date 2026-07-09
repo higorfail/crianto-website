@@ -204,14 +204,27 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
    HERO — símbolo central em vidro 3D. Ao rolar, luz e reflexo
    azuis atravessam o vidro; o bloco de texto é central e contido.
    ============================================================ */
+const NOISE_URI = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
 function HeroAurora() {
   return (
     <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      <div className="cr-ignite" style={{ position: "absolute", left: "-10%", top: "0%", width: "80vw", height: "70vh" }}>
-        <div className="cr-aurora-a" style={{ width: "100%", height: "100%", background: "radial-gradient(45% 40% at 50% 50%, rgba(150,175,235,0.10) 0%, rgba(150,175,235,0.04) 45%, transparent 70%)", filter: "blur(46px)" }} />
+      {/* ambiente frio, bem discreto */}
+      <div className="cr-ignite" style={{ position: "absolute", left: "-12%", top: "-4%", width: "80vw", height: "70vh" }}>
+        <div className="cr-aurora-a" style={{ width: "100%", height: "100%", background: "radial-gradient(45% 40% at 50% 50%, rgba(150,175,235,0.08) 0%, rgba(150,175,235,0.03) 45%, transparent 70%)", filter: "blur(50px)" }} />
       </div>
-      <div className="cr-ignite" style={{ position: "absolute", right: "-14%", bottom: "-12%", width: "90vw", height: "80vh" }}>
-        <div className="cr-aurora-b" style={{ width: "100%", height: "100%", background: "radial-gradient(48% 42% at 50% 50%, rgba(238,232,225,0.11) 0%, rgba(238,225,205,0.04) 42%, transparent 70%)", filter: "blur(50px)" }} />
+      {/* feixe volumétrico — luz entrando por cima à esquerda, como por uma janela */}
+      <div className="cr-ignite" style={{ position: "absolute", top: "-40vh", left: "-8vw", width: "68vw", height: "190vh", transform: "rotate(26deg)", transformOrigin: "50% 0%" }}>
+        <div className="cr-aurora-b" style={{ position: "absolute", inset: 0 }}>
+          {/* falloff largo */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 18%, rgba(190,208,245,0.045) 40%, rgba(226,234,252,0.085) 50%, rgba(190,208,245,0.045) 60%, transparent 82%)", filter: "blur(48px)" }} />
+          {/* núcleo do feixe */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 42%, rgba(228,236,252,0.10) 48%, rgba(240,244,254,0.16) 50%, rgba(228,236,252,0.10) 52%, transparent 58%)", filter: "blur(18px)" }} />
+          {/* poeira em suspensão — ruído só dentro do feixe */}
+          <div style={{ position: "absolute", inset: 0, backgroundImage: NOISE_URI, backgroundSize: "140px 140px", mixBlendMode: "screen", opacity: 0.10, maskImage: "linear-gradient(90deg, transparent 26%, rgba(0,0,0,0.7) 46%, black 50%, rgba(0,0,0,0.7) 54%, transparent 74%)", WebkitMaskImage: "linear-gradient(90deg, transparent 26%, rgba(0,0,0,0.7) 46%, black 50%, rgba(0,0,0,0.7) 54%, transparent 74%)" }} />
+          {/* decaimento vertical — o feixe morre ao descer */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 30%, rgba(8,10,15,0.5) 78%, rgba(8,10,15,0.85) 100%)" }} />
+        </div>
       </div>
     </div>
   );
@@ -222,17 +235,46 @@ function GlassMark() {
   const tiltRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const reflRef = useRef<SVGLinearGradientElement>(null);
-  useScrollFx((y, vh) => {
-    const p = Math.min(1, y / (vh * 0.85));
-    if (tiltRef.current) {
-      tiltRef.current.style.transform = `rotateX(${8 - p * 22}deg) rotateZ(${p * 5}deg) scale(${1 + p * 0.06}) translate3d(0, ${y * 0.08}px, 0)`;
-    }
-    if (wrapRef.current) wrapRef.current.style.opacity = String(1 - Math.max(0, p - 0.55) * 2.2);
-    /* luz azul acende conforme desce */
-    if (glowRef.current) glowRef.current.style.opacity = String(0.12 + p * 0.88);
-    /* reflexo azul varre o vidro, dirigido pelo scroll */
-    if (reflRef.current) reflRef.current.setAttribute("gradientTransform", `translate(${-0.9 + p * 1.8} 0)`);
-  });
+  /* motor fluido: alvos (scroll + mouse) interpolados a cada frame,
+     mais uma flutuação orgânica contínua — nada trava, nada é "certinho" */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cur = { p: 0, mx: 0, my: 0 };
+    const tgt = { mx: 0, my: 0 };
+    const onMouse = (e: MouseEvent) => {
+      tgt.mx = e.clientX / window.innerWidth - 0.5;
+      tgt.my = e.clientY / window.innerHeight - 0.5;
+    };
+    window.addEventListener("mousemove", onMouse, { passive: true });
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      const pT = Math.min(1, y / (vh * 0.85));
+      cur.p += (pT - cur.p) * 0.075;
+      cur.mx += (tgt.mx - cur.mx) * 0.045;
+      cur.my += (tgt.my - cur.my) * 0.045;
+      /* flutuação — dois senos dessincronizados, como algo suspenso num fluido */
+      const e1 = Math.sin((t - t0) / 2900);
+      const e2 = Math.sin((t - t0) / 4700 + 1.4);
+      if (tiltRef.current) {
+        tiltRef.current.style.transform =
+          `rotateX(${9 - cur.p * 22 + cur.my * -7 + e1 * 1.3}deg) ` +
+          `rotateY(${cur.mx * 9 + e2 * 1.1}deg) ` +
+          `rotateZ(${cur.p * 5 + e1 * 0.5}deg) ` +
+          `scale(${1 + cur.p * 0.06}) ` +
+          `translate3d(${cur.mx * 14 + e2 * 3}px, ${y * 0.08 + e1 * 5}px, 0)`;
+      }
+      if (wrapRef.current) wrapRef.current.style.opacity = String(Math.max(0, 1 - Math.max(0, cur.p - 0.55) * 2.2));
+      if (glowRef.current) glowRef.current.style.opacity = String(0.12 + cur.p * 0.88);
+      if (reflRef.current) reflRef.current.setAttribute("gradientTransform", `translate(${-0.9 + cur.p * 1.8 + cur.mx * 0.16} 0)`);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("mousemove", onMouse); };
+  }, []);
   return (
     <div ref={wrapRef} aria-hidden style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", perspective: "1000px", pointerEvents: "none" }}>
       {/* luz azul atrás do vidro — cresce com o scroll */}
@@ -289,15 +331,17 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
     }
   });
   return (
-    <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 48px 80px", overflow: "hidden", background: "radial-gradient(140% 100% at 50% -10%, #171c2b 0%, var(--obsidian) 55%, #0a0c11 100%)" }}>
+    <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 48px 80px", overflow: "hidden", background: "radial-gradient(140% 100% at 50% -10%, #10131e 0%, #0b0d13 55%, #07080c 100%)" }}>
       <HeroAurora />
       <GlassMark />
+      {/* vinheta escura atrás do texto — garante leitura sobre o vidro */}
+      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(46% 38% at 50% 52%, rgba(7,8,12,0.78) 0%, rgba(7,8,12,0.42) 55%, transparent 78%)" }} />
       {/* ruído atmosférico do hero */}
-      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.07, mixBlendMode: "overlay", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "160px 160px" }} />
+      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.07, mixBlendMode: "overlay", backgroundImage: NOISE_URI, backgroundSize: "160px 160px" }} />
 
       <div ref={contentRef} style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "0", maxWidth: "720px", willChange: "transform, opacity" }}>
         <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "80ms" }}>
-          <Eyebrow tone="onDark">Estúdio de Inteligência Visual</Eyebrow>
+          <Eyebrow tone="onDark">Visual Intelligence for Launches</Eyebrow>
         </div></div>
 
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "clamp(34px,4.6vw,64px)", lineHeight: 1.04, letterSpacing: "-0.03em", color: "var(--clear)", margin: "26px 0 0", textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>
@@ -306,7 +350,7 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
         </h1>
 
         <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "520ms" }}>
-          <p style={{ fontFamily: "var(--font-text)", fontSize: "15px", lineHeight: 1.65, color: "var(--text-on-dark-muted)", maxWidth: "44ch", margin: "20px 0 0" }}>
+          <p style={{ fontFamily: "var(--font-text)", fontSize: "clamp(12.5px,1.5vw,15px)", lineHeight: 1.65, color: "rgba(238,232,225,0.72)", whiteSpace: "nowrap", margin: "20px 0 0" }}>
             Branding, imagem e narrativa para lançamentos imobiliários premium.
           </p>
         </div></div>

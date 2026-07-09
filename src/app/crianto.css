@@ -63,7 +63,7 @@ body {
   --text-muted: #9c988f;
   --text-faint: #6f6c66;
   --text-on-dark: var(--clear);
-  --text-on-dark-muted: #a9adb8;
+  --text-on-dark-muted: #b8b4ac;
   --text-inverse: var(--obsidian);
 
   --border-hairline: rgba(238, 232, 225, 0.12);

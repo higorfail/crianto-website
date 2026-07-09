@@ -74,7 +74,7 @@ function Logo({ variant = "wordmark", size = 26, color = "var(--clear)", full = 
 function Eyebrow({ children, index, tone = "muted", style }: { children?: ReactNode; index?: number; tone?: "muted" | "onDark"; style?: CSSProperties }) {
   const color = tone === "onDark" ? "var(--text-on-dark-muted)" : "var(--text-muted)";
   return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "7px 14px", border: "1px solid var(--border-hairline)", borderRadius: "var(--radius-pill)", fontSize: "10.5px", fontWeight: 500, letterSpacing: "0.22em", textTransform: "uppercase", color, background: "rgba(238,232,225,0.02)", ...style }}>
+    <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "7px 14px", border: "1px solid rgba(238,232,225,0.13)", borderRadius: "var(--radius-pill)", fontSize: "10.5px", fontWeight: 500, letterSpacing: "0.22em", textTransform: "uppercase", color, background: "rgba(238,232,225,0.04)", backdropFilter: "blur(14px) saturate(1.4)", WebkitBackdropFilter: "blur(14px) saturate(1.4)", boxShadow: "inset 0 1px 0 rgba(238,232,225,0.1)", ...style }}>
       {index != null && <span style={{ fontFamily: "var(--font-mono)", opacity: 0.7 }}>{String(index).padStart(2, "0")}</span>}
       {index != null && <span aria-hidden style={{ width: "18px", height: "1px", background: "currentColor", opacity: 0.5 }} />}
       {children}
@@ -84,17 +84,26 @@ function Eyebrow({ children, index, tone = "muted", style }: { children?: ReactN
 
 function Button({ variant = "primary", size = "md", children, onClick, style }: { variant?: "primary" | "secondary" | "ghost"; size?: "sm" | "md" | "lg"; children?: ReactNode; onClick?: () => void; style?: CSSProperties }) {
   const [h, setH] = useState(false);
-  const sizes = { sm: "8px 16px", md: "13px 24px", lg: "15px 30px" };
+  const sizes = { sm: "9px 18px", md: "13px 26px", lg: "15px 32px" };
   const base: CSSProperties = {
     display: "inline-flex", alignItems: "center", gap: "10px", padding: sizes[size],
-    fontFamily: "var(--font-text)", fontSize: size === "lg" ? "13px" : "12.5px", fontWeight: 500,
-    letterSpacing: "0.14em", textTransform: "uppercase", lineHeight: 1, borderRadius: "var(--radius-md)",
-    border: "1px solid transparent", cursor: "pointer", transition: "all var(--dur-fast) var(--ease-standard)", whiteSpace: "nowrap",
+    fontFamily: "var(--font-text)", fontSize: size === "lg" ? "14px" : "13px", fontWeight: 500,
+    letterSpacing: "0.01em", lineHeight: 1, borderRadius: "999px",
+    cursor: "pointer", transition: "all var(--dur-base) var(--ease-standard)", whiteSpace: "nowrap",
+    transform: h ? "translateY(-1px)" : "none",
   };
   const variants: Record<string, CSSProperties> = {
-    primary: { background: h ? "var(--accent-hover)" : "var(--accent)", color: "var(--accent-contrast)", borderColor: h ? "var(--accent-hover)" : "var(--accent)" },
-    secondary: { background: h ? "var(--surface-sunken)" : "transparent", color: "var(--text-strong)", borderColor: "var(--border-strong)" },
-    ghost: { background: h ? "var(--surface-sunken)" : "transparent", color: "var(--text-strong)" },
+    primary: {
+      background: h ? "#ffffff" : "var(--clear)", color: "var(--obsidian)", border: "1px solid transparent",
+      boxShadow: h ? "0 6px 28px rgba(238,232,225,0.28)" : "0 2px 14px rgba(238,232,225,0.12)",
+    },
+    secondary: {
+      background: h ? "rgba(238,232,225,0.12)" : "rgba(238,232,225,0.06)", color: "var(--clear)",
+      border: "1px solid rgba(238,232,225,0.16)",
+      backdropFilter: "blur(18px) saturate(1.5)", WebkitBackdropFilter: "blur(18px) saturate(1.5)",
+      boxShadow: "inset 0 1px 0 rgba(238,232,225,0.14)",
+    },
+    ghost: { background: h ? "rgba(238,232,225,0.06)" : "transparent", color: "var(--clear)", border: "1px solid transparent" },
   };
   return (
     <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)} style={{ ...base, ...variants[variant], ...style }}>{children}</button>
@@ -141,18 +150,6 @@ function Reveal({ children, delay = 0, style }: { children?: ReactNode; delay?: 
   );
 }
 
-/* ---------- barra de progresso ---------- */
-function ScrollProgress() {
-  const ref = useRef<HTMLDivElement>(null);
-  useScrollFx((y) => {
-    const el = ref.current;
-    if (!el) return;
-    const total = document.documentElement.scrollHeight - window.innerHeight;
-    el.style.transform = `scaleX(${total > 0 ? Math.min(1, y / total) : 0})`;
-  });
-  return <div ref={ref} aria-hidden style={{ position: "fixed", top: 0, left: 0, right: 0, height: "1px", background: "var(--brass)", transformOrigin: "0 50%", transform: "scaleX(0)", zIndex: 200, opacity: 0.9 }} />;
-}
-
 /* ---------- dados ---------- */
 type Case = { id: string; cat: string; title: string; place: string; year: string; code: string; tone: "dark" | "walnut" | "navy" };
 
@@ -180,14 +177,13 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header style={{
-      position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+    <header className={s ? "cr-glass" : undefined} style={{
+      position: "fixed", top: s ? "14px" : "0", left: "50%", transform: "translateX(-50%)", zIndex: 100,
+      width: s ? "min(920px, calc(100% - 48px))" : "100%",
       display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
-      padding: s ? "16px 48px" : "26px 48px",
-      background: s ? "rgba(12,14,20,0.82)" : "transparent",
-      backdropFilter: s ? "blur(12px)" : "none",
-      borderBottom: `1px solid ${s ? "var(--border-hairline)" : "transparent"}`,
-      transition: "all var(--dur-base) var(--ease-standard)",
+      padding: s ? "12px 26px" : "26px 48px",
+      borderRadius: s ? "999px" : "0",
+      transition: "padding var(--dur-slow) var(--ease-standard), width var(--dur-slow) var(--ease-standard), top var(--dur-slow) var(--ease-standard), border-radius var(--dur-slow) var(--ease-standard), background var(--dur-slow) var(--ease-standard)",
     }}>
       <div style={{ justifySelf: "start" }}>
         <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="cr-logo" aria-label="Voltar ao topo">
@@ -217,9 +213,18 @@ function HeroLight() {
   });
   return (
     <div ref={ref} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", willChange: "transform" }}>
-      <div className="cr-ignite" style={{ position: "absolute", left: "50%", bottom: "-52vh", width: "150vw", height: "100vh", transform: "translateX(-50%)", background: "radial-gradient(50% 50% at 50% 50%, rgba(238,232,225,0.16) 0%, rgba(185,161,126,0.08) 34%, rgba(169,173,184,0.03) 58%, transparent 74%)", filter: "blur(28px)" }} />
-      <div className="cr-ignite" style={{ position: "absolute", left: "6%", right: "6%", bottom: "26vh", height: "1.5px", background: "linear-gradient(90deg, transparent, rgba(238,232,225,0.35) 28%, rgba(238,232,225,0.75) 50%, rgba(238,232,225,0.35) 72%, transparent)", filter: "blur(0.6px)", opacity: 0.55 }} />
-      <div className="cr-ignite" style={{ position: "absolute", left: "50%", top: "-40vh", width: "120vw", height: "70vh", transform: "translateX(-50%)", background: "radial-gradient(50% 50% at 50% 50%, rgba(169,173,184,0.07) 0%, transparent 65%)", filter: "blur(40px)" }} />
+      {/* aurora fria — deriva lentamente */}
+      <div className="cr-ignite" style={{ position: "absolute", left: "-10%", top: "6%", width: "80vw", height: "70vh" }}>
+        <div className="cr-aurora-a" style={{ width: "100%", height: "100%", background: "radial-gradient(45% 40% at 50% 50%, rgba(150,175,235,0.13) 0%, rgba(150,175,235,0.05) 45%, transparent 70%)", filter: "blur(46px)" }} />
+      </div>
+      {/* aurora quente — contraponto, deriva no sentido oposto */}
+      <div className="cr-ignite" style={{ position: "absolute", right: "-14%", bottom: "-10%", width: "90vw", height: "80vh" }}>
+        <div className="cr-aurora-b" style={{ width: "100%", height: "100%", background: "radial-gradient(48% 42% at 50% 50%, rgba(238,232,225,0.15) 0%, rgba(238,225,205,0.06) 42%, transparent 70%)", filter: "blur(50px)" }} />
+      </div>
+      {/* feixe diagonal — lâmina de luz */}
+      <div className="cr-ignite" style={{ position: "absolute", left: "-20%", top: "30%", width: "140vw", height: "34vh", transform: "rotate(-14deg)" }}>
+        <div className="cr-aurora-b" style={{ width: "100%", height: "100%", background: "linear-gradient(180deg, transparent 0%, rgba(200,215,245,0.05) 42%, rgba(238,232,225,0.09) 50%, rgba(200,215,245,0.05) 58%, transparent 100%)", filter: "blur(30px)" }} />
+      </div>
     </div>
   );
 }
@@ -231,7 +236,7 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
     const p = Math.min(1, y / vh);
     if (markRef.current) {
       markRef.current.style.transform = `translate3d(${p * 14}vw, ${p * -6}vh, 0) rotate(${-8 + p * 14}deg)`;
-      markRef.current.style.opacity = String(0.12 * (1 - p * 0.9));
+      markRef.current.style.opacity = String(0.26 * (1 - p * 0.9));
     }
     if (contentRef.current) {
       contentRef.current.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
@@ -242,10 +247,10 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
     <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 48px 72px", overflow: "hidden", background: "radial-gradient(140% 100% at 80% -10%, #1a1f30 0%, var(--obsidian) 55%, #0a0c11 100%)" }}>
       <HeroLight />
       {/* marca cortada — planta arquitetônica, só contorno */}
-      <div ref={markRef} aria-hidden style={{ position: "absolute", top: "-16vh", right: "-24vw", width: "min(78vw, 900px)", opacity: 0.12, willChange: "transform, opacity" }}>
+      <div ref={markRef} aria-hidden style={{ position: "absolute", top: "-16vh", right: "-24vw", width: "min(78vw, 900px)", opacity: 0.26, willChange: "transform, opacity", filter: "drop-shadow(0 0 34px rgba(200,215,245,0.14))" }}>
         <svg viewBox="0 0 291.51 291.51" style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }}>
-          <path d={MARK_PATH} fill="none" stroke="var(--clear)" strokeWidth="0.5" />
-          <path d={MARK_PATH} fill="none" stroke="var(--brass)" strokeWidth="0.3" transform="translate(6,6)" opacity="0.7" />
+          <path d={MARK_PATH} fill="rgba(238,232,225,0.025)" stroke="rgba(238,232,225,0.55)" strokeWidth="0.8" />
+          <path d={MARK_PATH} fill="none" stroke="rgba(180,200,240,0.35)" strokeWidth="0.4" transform="translate(7,7)" />
         </svg>
       </div>
 
@@ -371,7 +376,7 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
     const isF = focus === name;
     const common = {
       onFocus: () => setFocus(name), onBlur: () => setFocus(""),
-      style: { fontFamily: "var(--font-text)", fontSize: "15px", color: "var(--clear)", background: "transparent", border: "none", borderBottom: `1px solid ${isF ? "var(--brass)" : "var(--border-strong)"}`, padding: "10px 2px", outline: "none", width: "100%", transition: "border-color var(--dur-base)", resize: "vertical" } as CSSProperties,
+      style: { fontFamily: "var(--font-text)", fontSize: "15px", color: "var(--clear)", background: "transparent", border: "none", borderBottom: `1px solid ${isF ? "rgba(238,232,225,0.85)" : "var(--border-strong)"}`, padding: "10px 2px", outline: "none", width: "100%", transition: "border-color var(--dur-base)", resize: "vertical" } as CSSProperties,
     };
     return (
       <label style={{ display: "flex", flexDirection: "column", gap: "8px", gridColumn: full ? "1 / -1" : "auto" }}>
@@ -390,7 +395,8 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
             STUDIO@CRIANTO.CO<br />BALNEÁRIO CAMBORIÚ · BRASIL<br />ATENDIMENTO GLOBAL
           </div>
         </Reveal>
-        <Reveal delay={160} style={{ width: "100%", paddingTop: "6px" }}>
+        <Reveal delay={160} style={{ width: "100%" }}>
+          <div className="cr-glass" style={{ borderRadius: "24px", padding: "clamp(28px, 3.5vw, 44px)" }}>
           {sent ? (
             <div style={{ padding: "20px 0" }}>
               <Eyebrow style={{ marginBottom: "16px" }}>Recebido</Eyebrow>
@@ -408,39 +414,59 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
               </div>
             </form>
           )}
+          </div>
         </Reveal>
       </div>
     </section>
   );
 }
 
-/* ---------- footer — o wordmark fecha a página ---------- */
+/* ---------- footer — limpo, com ícones sociais ---------- */
+const SOCIALS = [
+  {
+    name: "Instagram",
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+        <circle cx="12" cy="12" r="4.4" />
+        <circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    name: "LinkedIn",
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.4 8.5h4.2V23H.4V8.5zM8.6 8.5h4v2h.06c.56-1.06 1.94-2.18 4-2.18 4.27 0 5.06 2.8 5.06 6.45V23h-4.2v-6.9c0-1.65-.03-3.77-2.3-3.77-2.3 0-2.65 1.8-2.65 3.65V23H8.6V8.5z" />
+      </svg>
+    ),
+  },
+  {
+    name: "WhatsApp",
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12.04 2C6.56 2 2.1 6.44 2.1 11.9c0 1.75.46 3.45 1.34 4.96L2 22l5.28-1.38a9.93 9.93 0 0 0 4.76 1.21h.01c5.47 0 9.93-4.44 9.93-9.9A9.85 9.85 0 0 0 12.04 2zm0 18.1h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.72-8.24 8.27-8.24a8.2 8.2 0 0 1 8.25 8.23c0 4.54-3.72 8.25-8.26 8.25zm4.52-6.17c-.25-.12-1.47-.72-1.7-.8-.22-.09-.39-.13-.55.12-.17.25-.64.8-.78.97-.15.16-.29.19-.54.06-.24-.12-1.05-.39-2-1.23-.73-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.34-.76-1.84-.2-.48-.4-.42-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z" />
+      </svg>
+    ),
+  },
+];
+
 function Footer() {
-  const wmRef = useRef<HTMLDivElement>(null);
-  useScrollFx((_, vh) => {
-    const el = wmRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const p = Math.max(0, Math.min(1, (vh - r.top) / (r.height + vh * 0.3)));
-    el.style.transform = `translate3d(0, ${(1 - p) * 34}%, 0)`;
-    el.style.opacity = String(0.25 + p * 0.75);
-  });
   return (
-    <footer style={{ padding: "64px 48px 0", background: "var(--obsidian)", borderTop: "1px solid var(--border-hairline)", overflow: "hidden" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "40px", flexWrap: "wrap", maxWidth: "1200px", margin: "0 auto" }}>
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", letterSpacing: "0.14em", color: "var(--text-faint)", textTransform: "uppercase", lineHeight: 2 }}>
-          © 2026 CRIANTO<br />VISUAL INTELLIGENCE FOR LAUNCHES
+    <footer style={{ padding: "56px 48px", background: "var(--obsidian)", borderTop: "1px solid var(--border-hairline)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "32px", flexWrap: "wrap", maxWidth: "1200px", margin: "0 auto" }}>
+        <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="cr-logo" aria-label="Voltar ao topo">
+          <Logo variant="wordmark" size={18} />
+        </a>
+        <div style={{ fontFamily: "var(--font-text)", fontSize: "12.5px", letterSpacing: "0.02em", color: "var(--text-faint)", textAlign: "center" }}>
+          © 2026 CRIANTO · Visual Intelligence for Launches
         </div>
-        <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
-          {["Instagram", "LinkedIn", "Contato"].map((i) => (
-            <a key={i} href="#" onClick={(e) => e.preventDefault()} className="cr-link" style={{ fontFamily: "var(--font-text)", fontSize: "13px", letterSpacing: "0.06em", color: "var(--clear)", opacity: 0.8 }}>{i}</a>
+        <div style={{ display: "flex", gap: "12px" }}>
+          {SOCIALS.map((s) => (
+            <a key={s.name} href="#" onClick={(e) => e.preventDefault()} className="cr-social cr-glass" aria-label={s.name}>{s.icon}</a>
           ))}
         </div>
       </div>
-      <div ref={wmRef} style={{ marginTop: "72px", willChange: "transform, opacity" }}>
-        <Logo variant="wordmark" full color="var(--clear)" />
-      </div>
-      <div style={{ height: "48px" }} />
     </footer>
   );
 }
@@ -482,7 +508,6 @@ export default function LandingPage() {
   };
   return (
     <div className="crianto-dark" style={{ background: "var(--surface-page)" }}>
-      <ScrollProgress />
       <Nav onEnquire={() => to(formRef)} onNav={onNav} />
       <Hero onWork={() => to(workRef)} onEnquire={() => to(formRef)} />
       <div ref={practiceRef}><PracticeSection /></div>

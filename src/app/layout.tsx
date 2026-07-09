@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import { Inter_Tight } from "next/font/google";
+
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  variable: "--font-it",
+});
 
 export const metadata: Metadata = {
   title: "CRIANTO — Visual Intelligence for Launches",
@@ -11,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={interTight.variable}>
       <body>{children}</body>
     </html>
   );

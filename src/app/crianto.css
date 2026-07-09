@@ -79,10 +79,10 @@ body {
 
   --focus-ring: rgba(238, 232, 225, 0.5);
 
-  /* ---- Typography ---- */
-  --font-display: "Borscha", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-text: "Helvetica Neue", "Helvetica", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  /* ---- Typography — Inter Tight em tudo, moderna e contida ---- */
+  --font-display: var(--font-it), -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-text: var(--font-it), -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-it), -apple-system, "Helvetica Neue", Arial, sans-serif;
 
   /* ---- Radii ---- */
   --radius-none: 0px;
@@ -198,6 +198,31 @@ html {
   animation: cr-ignite 2200ms var(--ease-entrance) 300ms forwards;
 }
 
+/* Aurora — luz fluida que deriva lentamente pelo fundo */
+@keyframes cr-drift-a {
+  0%   { transform: translate3d(-6%, 2%, 0) rotate(-4deg) scale(1); }
+  50%  { transform: translate3d(5%, -4%, 0) rotate(3deg) scale(1.08); }
+  100% { transform: translate3d(-6%, 2%, 0) rotate(-4deg) scale(1); }
+}
+@keyframes cr-drift-b {
+  0%   { transform: translate3d(4%, -2%, 0) rotate(5deg) scale(1.05); }
+  50%  { transform: translate3d(-5%, 4%, 0) rotate(-3deg) scale(1); }
+  100% { transform: translate3d(4%, -2%, 0) rotate(5deg) scale(1.05); }
+}
+.cr-aurora-a { animation: cr-drift-a 22s ease-in-out infinite; will-change: transform; }
+.cr-aurora-b { animation: cr-drift-b 30s ease-in-out infinite; will-change: transform; }
+
+/* Liquid glass — painéis e pílulas translúcidas */
+.cr-glass {
+  background: linear-gradient(135deg, rgba(238, 232, 225, 0.08), rgba(238, 232, 225, 0.03));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(238, 232, 225, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(238, 232, 225, 0.14),
+    0 8px 32px rgba(6, 8, 12, 0.35);
+}
+
 /* Linhas editoriais numeradas — contidas, reagem ao hover */
 .cr-row {
   display: grid;
@@ -236,7 +261,7 @@ html {
   transform: translateX(8px);
 }
 .cr-row:hover .cr-row-n {
-  color: var(--brass);
+  color: var(--clear);
 }
 
 /* Nav & footer links — hairline que desenha sob o texto */
@@ -252,7 +277,7 @@ html {
   right: 0;
   bottom: -5px;
   height: 1px;
-  background: var(--brass);
+  background: rgba(238, 232, 225, 0.7);
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform var(--dur-slow) var(--ease-entrance);
@@ -263,6 +288,25 @@ html {
 }
 .cr-link:hover::after {
   transform: scaleX(1);
+}
+
+/* Ícones sociais — cápsulas de vidro */
+.cr-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  color: var(--clear);
+  transition:
+    transform var(--dur-base) var(--ease-standard),
+    background var(--dur-base) var(--ease-standard);
+}
+.cr-social:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  background: rgba(238, 232, 225, 0.12);
 }
 
 /* Logo — respira levemente ao hover */
@@ -315,6 +359,10 @@ html {
   }
   .cr-ignite {
     opacity: 1;
+    animation: none;
+  }
+  .cr-aurora-a,
+  .cr-aurora-b {
     animation: none;
   }
   .cr-reveal {

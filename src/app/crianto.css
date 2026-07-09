@@ -198,10 +198,10 @@ html {
   animation: cr-ignite 2200ms var(--ease-entrance) 300ms forwards;
 }
 
-/* Linhas de manifesto numeradas — editorial, reagem ao hover */
+/* Linhas editoriais numeradas — contidas, reagem ao hover */
 .cr-row {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 64px 1fr;
   align-items: baseline;
   padding: 26px 0;
   border-bottom: 1px solid var(--border-hairline);
@@ -209,28 +209,73 @@ html {
 }
 .cr-row .cr-row-n {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   color: var(--text-faint);
   transition: color var(--dur-base) var(--ease-standard);
 }
 .cr-row .cr-row-t {
   font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(22px, 2.8vw, 40px);
-  letter-spacing: -0.015em;
-  color: var(--text-on-dark-muted);
-  transition:
-    color var(--dur-base) var(--ease-standard),
-    transform var(--dur-base) var(--ease-standard);
+  font-weight: 400;
+  font-size: clamp(18px, 1.8vw, 24px);
+  letter-spacing: -0.01em;
+  color: var(--clear);
+  transition: transform var(--dur-base) var(--ease-standard);
   will-change: transform;
 }
+.cr-row .cr-row-d {
+  font-family: var(--font-text);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-on-dark-muted);
+  margin: 8px 0 0;
+  max-width: 52ch;
+  transition: color var(--dur-base) var(--ease-standard);
+}
 .cr-row:hover .cr-row-t {
-  color: var(--clear);
-  transform: translateX(12px);
+  transform: translateX(8px);
 }
 .cr-row:hover .cr-row-n {
   color: var(--brass);
+}
+
+/* Nav & footer links — hairline que desenha sob o texto */
+.cr-link {
+  position: relative;
+  display: inline-block;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+.cr-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 1px;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-slow) var(--ease-entrance);
+}
+.cr-link:hover {
+  opacity: 1 !important;
+  text-decoration: none;
+}
+.cr-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Logo — respira levemente ao hover */
+.cr-logo {
+  display: inline-block;
+  cursor: pointer;
+  transition:
+    opacity var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+.cr-logo:hover {
+  opacity: 0.75;
+  transform: translateY(-1px);
 }
 
 /* Scroll-reveal — driven by [data-seen] toggled in JS */

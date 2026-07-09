@@ -201,80 +201,120 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
 }
 
 /* ============================================================
-   HERO — luz de amanhecer, marca cortada, dois convites claros.
+   HERO — símbolo central em vidro 3D. Ao rolar, luz e reflexo
+   azuis atravessam o vidro; o bloco de texto é central e contido.
    ============================================================ */
-function HeroLight() {
-  const ref = useRef<HTMLDivElement>(null);
+function HeroAurora() {
+  return (
+    <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <div className="cr-ignite" style={{ position: "absolute", left: "-10%", top: "0%", width: "80vw", height: "70vh" }}>
+        <div className="cr-aurora-a" style={{ width: "100%", height: "100%", background: "radial-gradient(45% 40% at 50% 50%, rgba(150,175,235,0.10) 0%, rgba(150,175,235,0.04) 45%, transparent 70%)", filter: "blur(46px)" }} />
+      </div>
+      <div className="cr-ignite" style={{ position: "absolute", right: "-14%", bottom: "-12%", width: "90vw", height: "80vh" }}>
+        <div className="cr-aurora-b" style={{ width: "100%", height: "100%", background: "radial-gradient(48% 42% at 50% 50%, rgba(238,232,225,0.11) 0%, rgba(238,225,205,0.04) 42%, transparent 70%)", filter: "blur(50px)" }} />
+      </div>
+    </div>
+  );
+}
+
+function GlassMark() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const reflRef = useRef<SVGLinearGradientElement>(null);
   useScrollFx((y, vh) => {
-    const el = ref.current;
-    if (!el) return;
-    const p = Math.min(1, y / vh);
-    el.style.transform = `translate3d(0, ${y * 0.14}px, 0) scale(${1 + p * 0.18})`;
+    const p = Math.min(1, y / (vh * 0.85));
+    if (tiltRef.current) {
+      tiltRef.current.style.transform = `rotateX(${8 - p * 22}deg) rotateZ(${p * 5}deg) scale(${1 + p * 0.06}) translate3d(0, ${y * 0.08}px, 0)`;
+    }
+    if (wrapRef.current) wrapRef.current.style.opacity = String(1 - Math.max(0, p - 0.55) * 2.2);
+    /* luz azul acende conforme desce */
+    if (glowRef.current) glowRef.current.style.opacity = String(0.12 + p * 0.88);
+    /* reflexo azul varre o vidro, dirigido pelo scroll */
+    if (reflRef.current) reflRef.current.setAttribute("gradientTransform", `translate(${-0.9 + p * 1.8} 0)`);
   });
   return (
-    <div ref={ref} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", willChange: "transform" }}>
-      {/* aurora fria — deriva lentamente */}
-      <div className="cr-ignite" style={{ position: "absolute", left: "-10%", top: "6%", width: "80vw", height: "70vh" }}>
-        <div className="cr-aurora-a" style={{ width: "100%", height: "100%", background: "radial-gradient(45% 40% at 50% 50%, rgba(150,175,235,0.13) 0%, rgba(150,175,235,0.05) 45%, transparent 70%)", filter: "blur(46px)" }} />
-      </div>
-      {/* aurora quente — contraponto, deriva no sentido oposto */}
-      <div className="cr-ignite" style={{ position: "absolute", right: "-14%", bottom: "-10%", width: "90vw", height: "80vh" }}>
-        <div className="cr-aurora-b" style={{ width: "100%", height: "100%", background: "radial-gradient(48% 42% at 50% 50%, rgba(238,232,225,0.15) 0%, rgba(238,225,205,0.06) 42%, transparent 70%)", filter: "blur(50px)" }} />
-      </div>
-      {/* feixe diagonal — lâmina de luz */}
-      <div className="cr-ignite" style={{ position: "absolute", left: "-20%", top: "30%", width: "140vw", height: "34vh", transform: "rotate(-14deg)" }}>
-        <div className="cr-aurora-b" style={{ width: "100%", height: "100%", background: "linear-gradient(180deg, transparent 0%, rgba(200,215,245,0.05) 42%, rgba(238,232,225,0.09) 50%, rgba(200,215,245,0.05) 58%, transparent 100%)", filter: "blur(30px)" }} />
+    <div ref={wrapRef} aria-hidden style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", perspective: "1000px", pointerEvents: "none" }}>
+      {/* luz azul atrás do vidro — cresce com o scroll */}
+      <div ref={glowRef} style={{ position: "absolute", width: "min(76vw, 760px)", aspectRatio: "1", borderRadius: "50%", background: "radial-gradient(50% 50% at 50% 50%, rgba(120,165,255,0.20) 0%, rgba(120,165,255,0.07) 42%, transparent 70%)", filter: "blur(38px)", opacity: 0.12, willChange: "opacity" }} />
+      <div ref={tiltRef} className="cr-ignite" style={{ width: "min(58vw, 54vh)", transformStyle: "preserve-3d", willChange: "transform" }}>
+        <svg viewBox="0 0 291.51 291.51" style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }}>
+          <defs>
+            <linearGradient id="hgFill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="rgba(238,232,225,0.16)" />
+              <stop offset="0.5" stopColor="rgba(150,180,245,0.06)" />
+              <stop offset="1" stopColor="rgba(238,232,225,0.03)" />
+            </linearGradient>
+            <linearGradient id="hgEdge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="rgba(255,255,255,0.95)" />
+              <stop offset="0.4" stopColor="rgba(195,215,255,0.45)" />
+              <stop offset="1" stopColor="rgba(150,185,255,0.18)" />
+            </linearGradient>
+            <linearGradient ref={reflRef} id="hgRefl" x1="0" y1="0" x2="1" y2="0.2" gradientTransform="translate(-0.9 0)">
+              <stop offset="0.34" stopColor="rgba(150,185,255,0)" />
+              <stop offset="0.5" stopColor="rgba(165,200,255,0.42)" />
+              <stop offset="0.66" stopColor="rgba(150,185,255,0)" />
+            </linearGradient>
+            <filter id="hgNoise">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <clipPath id="hgClip"><path d={MARK_PATH} /></clipPath>
+          </defs>
+          {/* sombra — profundidade 3D */}
+          <path d={MARK_PATH} transform="translate(9,13)" fill="rgba(6,9,18,0.5)" style={{ filter: "blur(7px)" }} />
+          {/* corpo de vidro */}
+          <path d={MARK_PATH} fill="url(#hgFill)" stroke="url(#hgEdge)" strokeWidth="1.3" />
+          {/* refração — aresta interna azul */}
+          <path d={MARK_PATH} fill="none" stroke="rgba(150,185,255,0.45)" strokeWidth="0.6" transform="translate(3.4,3.4) scale(0.977)" />
+          {/* reflexo azul dirigido pelo scroll */}
+          <path d={MARK_PATH} fill="url(#hgRefl)" />
+          {/* ruído dentro do vidro */}
+          <g clipPath="url(#hgClip)" opacity="0.13" style={{ mixBlendMode: "overlay" }}>
+            <rect width="291.51" height="291.51" filter="url(#hgNoise)" />
+          </g>
+        </svg>
       </div>
     </div>
   );
 }
 
 function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void }) {
-  const markRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   useScrollFx((y, vh) => {
     const p = Math.min(1, y / vh);
-    if (markRef.current) {
-      markRef.current.style.transform = `translate3d(${p * 14}vw, ${p * -6}vh, 0) rotate(${-8 + p * 14}deg)`;
-      markRef.current.style.opacity = String(0.26 * (1 - p * 0.9));
-    }
     if (contentRef.current) {
-      contentRef.current.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
-      contentRef.current.style.opacity = String(1 - p * 1.1);
+      contentRef.current.style.transform = `translate3d(0, ${y * -0.16}px, 0)`;
+      contentRef.current.style.opacity = String(1 - p * 1.15);
     }
   });
   return (
-    <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 48px 72px", overflow: "hidden", background: "radial-gradient(140% 100% at 80% -10%, #1a1f30 0%, var(--obsidian) 55%, #0a0c11 100%)" }}>
-      <HeroLight />
-      {/* marca cortada — planta arquitetônica, só contorno */}
-      <div ref={markRef} aria-hidden style={{ position: "absolute", top: "-16vh", right: "-24vw", width: "min(78vw, 900px)", opacity: 0.26, willChange: "transform, opacity", filter: "drop-shadow(0 0 34px rgba(200,215,245,0.14))" }}>
-        <svg viewBox="0 0 291.51 291.51" style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }}>
-          <path d={MARK_PATH} fill="rgba(238,232,225,0.025)" stroke="rgba(238,232,225,0.55)" strokeWidth="0.8" />
-          <path d={MARK_PATH} fill="none" stroke="rgba(180,200,240,0.35)" strokeWidth="0.4" transform="translate(7,7)" />
-        </svg>
-      </div>
+    <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 48px 80px", overflow: "hidden", background: "radial-gradient(140% 100% at 50% -10%, #171c2b 0%, var(--obsidian) 55%, #0a0c11 100%)" }}>
+      <HeroAurora />
+      <GlassMark />
+      {/* ruído atmosférico do hero */}
+      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.07, mixBlendMode: "overlay", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "160px 160px" }} />
 
-      <div ref={contentRef} style={{ position: "relative", zIndex: 1, maxWidth: "1200px", margin: "0 auto", width: "100%", willChange: "transform, opacity" }}>
+      <div ref={contentRef} style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "0", maxWidth: "720px", willChange: "transform, opacity" }}>
         <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "80ms" }}>
-          <Eyebrow tone="onDark">Estúdio de Inteligência Visual · Lançamentos Premium</Eyebrow>
+          <Eyebrow tone="onDark">Estúdio de Inteligência Visual</Eyebrow>
         </div></div>
 
-        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(44px,7vw,104px)", lineHeight: 1.0, letterSpacing: "-0.035em", color: "var(--clear)", margin: "30px 0 0" }}>
+        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "clamp(34px,4.6vw,64px)", lineHeight: 1.04, letterSpacing: "-0.03em", color: "var(--clear)", margin: "26px 0 0", textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>
           <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "220ms" }}>O desejo,</span></span>
-          <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "380ms" }}>antes da obra.</span></span>
+          <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "360ms" }}>antes da obra.</span></span>
         </h1>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "40px", marginTop: "44px", flexWrap: "wrap" }}>
-          <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "560ms" }}>
-            <p style={{ fontFamily: "var(--font-text)", fontSize: "clamp(14px,1.2vw,17px)", lineHeight: 1.65, color: "var(--text-on-dark-muted)", maxWidth: "40ch", margin: 0 }}>
-              Branding, imagem e narrativa para lançamentos imobiliários premium — o valor percebido começa aqui.
-            </p>
-          </div></div>
-          <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "700ms", display: "flex", gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
-            <Button size="lg" onClick={onEnquire}>Entrar em contato</Button>
-            <Button size="lg" variant="secondary" onClick={onWork}>Ver projetos →</Button>
-          </div></div>
-        </div>
+        <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "520ms" }}>
+          <p style={{ fontFamily: "var(--font-text)", fontSize: "15px", lineHeight: 1.65, color: "var(--text-on-dark-muted)", maxWidth: "44ch", margin: "20px 0 0" }}>
+            Branding, imagem e narrativa para lançamentos imobiliários premium.
+          </p>
+        </div></div>
+
+        <div className="cr-line-mask" style={{ marginTop: "32px" }}><div className="cr-line" style={{ animationDelay: "660ms", display: "flex", gap: "12px", alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
+          <Button onClick={onEnquire}>Entrar em contato</Button>
+          <Button variant="secondary" onClick={onWork}>Ver projetos →</Button>
+        </div></div>
       </div>
     </section>
   );

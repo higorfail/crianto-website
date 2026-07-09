@@ -340,9 +340,8 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
       <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.07, mixBlendMode: "overlay", backgroundImage: NOISE_URI, backgroundSize: "160px 160px" }} />
 
       <div ref={contentRef} style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "0", maxWidth: "720px", willChange: "transform, opacity" }}>
-        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "clamp(30px,4vw,56px)", lineHeight: 1.06, letterSpacing: "-0.03em", color: "var(--clear)", margin: 0, textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>
-          <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "180ms" }}>Visual Intelligence</span></span>
-          <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "320ms" }}>for Launches</span></span>
+        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "clamp(24px,3.4vw,48px)", lineHeight: 1.06, letterSpacing: "-0.03em", color: "var(--clear)", margin: 0, whiteSpace: "nowrap", textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>
+          <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "180ms" }}>Visual Intelligence for Launches</span></span>
         </h1>
 
         <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "520ms" }}>

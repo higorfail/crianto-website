@@ -1,0 +1,280 @@
+/* ============================================================
+   CRIANTO Design System — tokens + dark theme
+   Imported from the Claude Design project (ui_kits/website).
+   Scoped to .crianto-dark so it never leaks into the hub UI.
+   ============================================================ */
+
+@font-face {
+  font-family: "Borscha";
+  src: url("/fonts/Borscha-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Borscha";
+  src: url("/fonts/Borscha-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #12151f;
+}
+
+.crianto-dark {
+  /* ---- Brand core ---- */
+  --blueprint: #1f263d;
+  --walnut: #322b26;
+  --clear: #eee8e1;
+  --ciment: #9a968d;
+
+  /* ---- Warm neutral ramp ---- */
+  --paper: #f5f1eb;
+  --sand: #e6e0d7;
+  --stone: #d5cdc0;
+  --pumice: #b9b1a4;
+  --mist: #8b8880;
+  --graphite: #5a5b5e;
+  --slate: #3a4152;
+
+  /* ---- Dark grounds ---- */
+  --onyx: #0c0e14;
+  --obsidian: #12151f;
+  --obsidian-raised: #191d2a;
+  --obsidian-sunken: #0e111a;
+
+  /* ---- Quiet metallic accent ---- */
+  --brass: #b9a17e;
+  --brass-dim: rgba(185, 161, 126, 0.4);
+
+  /* ---- Semantic (dark luxury theme) ---- */
+  --surface-page: var(--obsidian);
+  --surface-raised: var(--obsidian-raised);
+  --surface-sunken: var(--obsidian-sunken);
+  --surface-card: var(--obsidian-raised);
+
+  --text-strong: var(--clear);
+  --text-body: #d7d2c9;
+  --text-muted: #9c988f;
+  --text-faint: #6f6c66;
+  --text-on-dark: var(--clear);
+  --text-on-dark-muted: #a9adb8;
+  --text-inverse: var(--obsidian);
+
+  --border-hairline: rgba(238, 232, 225, 0.12);
+  --border-strong: rgba(238, 232, 225, 0.26);
+  --border-on-dark: rgba(238, 232, 225, 0.18);
+  --divider: rgba(238, 232, 225, 0.08);
+
+  --accent: var(--clear);
+  --accent-contrast: var(--obsidian);
+  --accent-hover: #e2ddd4;
+  --accent-press: #cfc8bd;
+  --accent-walnut: var(--brass);
+
+  --focus-ring: rgba(238, 232, 225, 0.5);
+
+  /* ---- Typography ---- */
+  --font-display: "Borscha", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-text: "Helvetica Neue", "Helvetica", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* ---- Radii ---- */
+  --radius-none: 0px;
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ---- Motion ---- */
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 480ms;
+  --dur-reveal: 900ms;
+
+  color-scheme: dark;
+  background: var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.crianto-dark *,
+.crianto-dark *::before,
+.crianto-dark *::after {
+  box-sizing: border-box;
+}
+
+.crianto-dark h1,
+.crianto-dark h2,
+.crianto-dark h3 {
+  font-family: var(--font-display);
+  color: var(--text-strong);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.14;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.crianto-dark a {
+  color: var(--clear);
+  text-decoration: none;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.crianto-dark a:hover {
+  opacity: 0.62;
+}
+
+.crianto-dark ::selection {
+  background: var(--clear);
+  color: var(--obsidian);
+}
+
+.crianto-dark :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.crianto-dark ::-webkit-scrollbar {
+  width: 10px;
+}
+.crianto-dark ::-webkit-scrollbar-track {
+  background: var(--onyx);
+}
+.crianto-dark ::-webkit-scrollbar-thumb {
+  background: var(--slate);
+}
+
+/* ============================================================
+   Motion — hero mark, reveals, grain
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Entrada tipográfica — cada linha sobe de dentro de uma máscara */
+.cr-line-mask {
+  display: block;
+  overflow: hidden;
+}
+@keyframes cr-line-up {
+  from { transform: translateY(110%); }
+  to   { transform: translateY(0); }
+}
+.cr-line {
+  display: block;
+  transform: translateY(110%);
+  animation: cr-line-up 1100ms var(--ease-entrance) forwards;
+  will-change: transform;
+}
+
+/* Texto vazado (outline) — usado no letreiro monumental */
+.cr-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(238, 232, 225, 0.22);
+}
+
+/* Luz que acende — entrada lenta dos blooms do hero */
+@keyframes cr-ignite {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.cr-ignite {
+  opacity: 0;
+  animation: cr-ignite 2200ms var(--ease-entrance) 300ms forwards;
+}
+
+/* Linhas de manifesto numeradas — editorial, reagem ao hover */
+.cr-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: baseline;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  cursor: default;
+}
+.cr-row .cr-row-n {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  transition: color var(--dur-base) var(--ease-standard);
+}
+.cr-row .cr-row-t {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(22px, 2.8vw, 40px);
+  letter-spacing: -0.015em;
+  color: var(--text-on-dark-muted);
+  transition:
+    color var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+  will-change: transform;
+}
+.cr-row:hover .cr-row-t {
+  color: var(--clear);
+  transform: translateX(12px);
+}
+.cr-row:hover .cr-row-n {
+  color: var(--brass);
+}
+
+/* Scroll-reveal — driven by [data-seen] toggled in JS */
+.cr-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 1000ms var(--ease-entrance),
+    transform 1000ms var(--ease-entrance);
+  transition-delay: var(--cr-delay, 0ms);
+  will-change: opacity, transform;
+}
+.cr-reveal[data-seen="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Film grain — barely-there texture over the whole page */
+.cr-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cr-line {
+    transform: none;
+    animation: none;
+  }
+  .cr-ignite {
+    opacity: 1;
+    animation: none;
+  }
+  .cr-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

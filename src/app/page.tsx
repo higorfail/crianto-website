@@ -216,12 +216,12 @@ function HeroAurora() {
       {/* feixe volumétrico — luz entrando por cima à esquerda, como por uma janela */}
       <div className="cr-ignite" style={{ position: "absolute", top: "-40vh", left: "-8vw", width: "68vw", height: "190vh", transform: "rotate(26deg)", transformOrigin: "50% 0%" }}>
         <div className="cr-aurora-b" style={{ position: "absolute", inset: 0 }}>
-          {/* falloff largo */}
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 18%, rgba(190,208,245,0.045) 40%, rgba(226,234,252,0.085) 50%, rgba(190,208,245,0.045) 60%, transparent 82%)", filter: "blur(48px)" }} />
+          {/* falloff largo — sem blur: o próprio gradiente faz a difusão */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 16%, rgba(190,208,245,0.03) 34%, rgba(226,234,252,0.075) 50%, rgba(190,208,245,0.03) 66%, transparent 84%)" }} />
           {/* núcleo do feixe */}
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 42%, rgba(228,236,252,0.10) 48%, rgba(240,244,254,0.16) 50%, rgba(228,236,252,0.10) 52%, transparent 58%)", filter: "blur(18px)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 40%, rgba(228,236,252,0.07) 47%, rgba(240,244,254,0.13) 50%, rgba(228,236,252,0.07) 53%, transparent 60%)", filter: "blur(14px)" }} />
           {/* poeira em suspensão — ruído só dentro do feixe */}
-          <div style={{ position: "absolute", inset: 0, backgroundImage: NOISE_URI, backgroundSize: "140px 140px", mixBlendMode: "screen", opacity: 0.10, maskImage: "linear-gradient(90deg, transparent 26%, rgba(0,0,0,0.7) 46%, black 50%, rgba(0,0,0,0.7) 54%, transparent 74%)", WebkitMaskImage: "linear-gradient(90deg, transparent 26%, rgba(0,0,0,0.7) 46%, black 50%, rgba(0,0,0,0.7) 54%, transparent 74%)" }} />
+          <div style={{ position: "absolute", inset: 0, backgroundImage: NOISE_URI, backgroundSize: "140px 140px", opacity: 0.07, maskImage: "linear-gradient(90deg, transparent 26%, rgba(0,0,0,0.7) 46%, black 50%, rgba(0,0,0,0.7) 54%, transparent 74%)", WebkitMaskImage: "linear-gradient(90deg, transparent 26%, rgba(0,0,0,0.7) 46%, black 50%, rgba(0,0,0,0.7) 54%, transparent 74%)" }} />
           {/* decaimento vertical — o feixe morre ao descer */}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 30%, rgba(8,10,15,0.5) 78%, rgba(8,10,15,0.85) 100%)" }} />
         </div>
@@ -280,42 +280,49 @@ function GlassMark() {
       {/* luz azul atrás do vidro — cresce com o scroll */}
       <div ref={glowRef} style={{ position: "absolute", width: "min(76vw, 760px)", aspectRatio: "1", borderRadius: "50%", background: "radial-gradient(50% 50% at 50% 50%, rgba(120,165,255,0.20) 0%, rgba(120,165,255,0.07) 42%, transparent 70%)", filter: "blur(38px)", opacity: 0.12, willChange: "opacity" }} />
       <div ref={tiltRef} className="cr-ignite" style={{ width: "min(58vw, 54vh)", transformStyle: "preserve-3d", willChange: "transform" }}>
-        <svg viewBox="0 0 291.51 291.51" style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }}>
-          <defs>
-            <linearGradient id="hgFill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="rgba(238,232,225,0.16)" />
-              <stop offset="0.5" stopColor="rgba(150,180,245,0.06)" />
-              <stop offset="1" stopColor="rgba(238,232,225,0.03)" />
-            </linearGradient>
-            <linearGradient id="hgEdge" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="rgba(255,255,255,0.95)" />
-              <stop offset="0.4" stopColor="rgba(195,215,255,0.45)" />
-              <stop offset="1" stopColor="rgba(150,185,255,0.18)" />
-            </linearGradient>
-            <linearGradient ref={reflRef} id="hgRefl" x1="0" y1="0" x2="1" y2="0.2" gradientTransform="translate(-0.9 0)">
-              <stop offset="0.34" stopColor="rgba(150,185,255,0)" />
-              <stop offset="0.5" stopColor="rgba(165,200,255,0.42)" />
-              <stop offset="0.66" stopColor="rgba(150,185,255,0)" />
-            </linearGradient>
-            <filter id="hgNoise">
-              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-              <feColorMatrix type="saturate" values="0" />
-            </filter>
-            <clipPath id="hgClip"><path d={MARK_PATH} /></clipPath>
-          </defs>
-          {/* sombra — profundidade 3D */}
-          <path d={MARK_PATH} transform="translate(9,13)" fill="rgba(6,9,18,0.5)" style={{ filter: "blur(7px)" }} />
-          {/* corpo de vidro */}
-          <path d={MARK_PATH} fill="url(#hgFill)" stroke="url(#hgEdge)" strokeWidth="1.3" />
-          {/* refração — aresta interna azul */}
-          <path d={MARK_PATH} fill="none" stroke="rgba(150,185,255,0.45)" strokeWidth="0.6" transform="translate(3.4,3.4) scale(0.977)" />
-          {/* reflexo azul dirigido pelo scroll */}
-          <path d={MARK_PATH} fill="url(#hgRefl)" />
-          {/* ruído dentro do vidro */}
-          <g clipPath="url(#hgClip)" opacity="0.13" style={{ mixBlendMode: "overlay" }}>
-            <rect width="291.51" height="291.51" filter="url(#hgNoise)" />
-          </g>
-        </svg>
+        <div style={{ position: "relative" }}>
+          {/* camada estática — nunca é repintada, o navegador cacheia como textura */}
+          <svg viewBox="0 0 291.51 291.51" style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }}>
+            <defs>
+              <linearGradient id="hgFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="rgba(238,232,225,0.16)" />
+                <stop offset="0.5" stopColor="rgba(150,180,245,0.06)" />
+                <stop offset="1" stopColor="rgba(238,232,225,0.03)" />
+              </linearGradient>
+              <linearGradient id="hgEdge" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="rgba(255,255,255,0.95)" />
+                <stop offset="0.4" stopColor="rgba(195,215,255,0.45)" />
+                <stop offset="1" stopColor="rgba(150,185,255,0.18)" />
+              </linearGradient>
+              <filter id="hgNoise">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+              </filter>
+              <clipPath id="hgClip"><path d={MARK_PATH} /></clipPath>
+            </defs>
+            {/* sombra — profundidade 3D */}
+            <path d={MARK_PATH} transform="translate(9,13)" fill="rgba(6,9,18,0.5)" style={{ filter: "blur(7px)" }} />
+            {/* corpo de vidro */}
+            <path d={MARK_PATH} fill="url(#hgFill)" stroke="url(#hgEdge)" strokeWidth="1.3" />
+            {/* refração — aresta interna azul */}
+            <path d={MARK_PATH} fill="none" stroke="rgba(150,185,255,0.45)" strokeWidth="0.6" transform="translate(3.4,3.4) scale(0.977)" />
+            {/* ruído dentro do vidro */}
+            <g clipPath="url(#hgClip)" opacity="0.1">
+              <rect width="291.51" height="291.51" filter="url(#hgNoise)" />
+            </g>
+          </svg>
+          {/* camada dinâmica — só o reflexo; SVG mínimo, sem filtros, barato de repintar */}
+          <svg viewBox="0 0 291.51 291.51" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
+            <defs>
+              <linearGradient ref={reflRef} id="hgRefl" x1="0" y1="0" x2="1" y2="0.2" gradientTransform="translate(-0.9 0)">
+                <stop offset="0.34" stopColor="rgba(150,185,255,0)" />
+                <stop offset="0.5" stopColor="rgba(165,200,255,0.42)" />
+                <stop offset="0.66" stopColor="rgba(150,185,255,0)" />
+              </linearGradient>
+            </defs>
+            <path d={MARK_PATH} fill="url(#hgRefl)" />
+          </svg>
+        </div>
       </div>
     </div>
   );
@@ -337,7 +344,7 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
       {/* vinheta escura atrás do texto — garante leitura sobre o vidro */}
       <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(46% 38% at 50% 52%, rgba(7,8,12,0.78) 0%, rgba(7,8,12,0.42) 55%, transparent 78%)" }} />
       {/* ruído atmosférico do hero */}
-      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.07, mixBlendMode: "overlay", backgroundImage: NOISE_URI, backgroundSize: "160px 160px" }} />
+      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.045, backgroundImage: NOISE_URI, backgroundSize: "160px 160px" }} />
 
       <div ref={contentRef} style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "0", maxWidth: "720px", willChange: "transform, opacity" }}>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: "clamp(30px,4.8vw,68px)", lineHeight: 1.04, letterSpacing: "-0.035em", color: "var(--clear)", margin: 0, whiteSpace: "nowrap", textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>

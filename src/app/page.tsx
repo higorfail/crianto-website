@@ -185,17 +185,17 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
       borderRadius: s ? "999px" : "0",
       transition: "padding var(--dur-slow) var(--ease-standard), width var(--dur-slow) var(--ease-standard), top var(--dur-slow) var(--ease-standard), border-radius var(--dur-slow) var(--ease-standard), background var(--dur-slow) var(--ease-standard)",
     }}>
-      <div style={{ justifySelf: "start" }}>
+      <div style={{ justifySelf: "start", gridColumn: 1 }}>
         <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="cr-logo" aria-label="Voltar ao topo">
           <Logo variant="wordmark" size={19} />
         </a>
       </div>
-      <nav className="cr-nav-links" style={{ display: "flex", gap: "34px", justifySelf: "center" }}>
+      <nav className="cr-nav-links" style={{ display: "flex", gap: "34px", justifySelf: "center", gridColumn: 2 }}>
         {["Estúdio", "Projetos", "Contato"].map((l) => (
           <a key={l} href="#" onClick={(e) => { e.preventDefault(); onNav(l); }} className="cr-link" style={{ fontFamily: "var(--font-text)", fontSize: "12px", fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--clear)", opacity: 0.85 }}>{l}</a>
         ))}
       </nav>
-      <div style={{ justifySelf: "end" }}><Button variant="secondary" size="sm" onClick={onEnquire}>Contato</Button></div>
+      <div style={{ justifySelf: "end", gridColumn: 3 }}><Button variant="secondary" size="sm" onClick={onEnquire}>Contato</Button></div>
     </header>
   );
 }

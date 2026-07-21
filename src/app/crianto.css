@@ -348,6 +348,79 @@ html {
   background-size: 160px 160px;
 }
 
+/* ============================================================
+   Responsivo — mobile & tablet
+   ============================================================ */
+@media (max-width: 860px) {
+  .cr-nav {
+    padding: 18px 20px !important;
+  }
+  .cr-nav-links {
+    display: none !important;
+  }
+
+  .cr-hero {
+    padding: 140px 22px 64px !important;
+  }
+  .cr-hero-title {
+    white-space: normal !important;
+    font-size: clamp(30px, 9vw, 44px) !important;
+  }
+  .cr-hero-sub {
+    white-space: normal !important;
+  }
+
+  .cr-section-pad {
+    padding-left: 22px !important;
+    padding-right: 22px !important;
+    padding-top: 72px !important;
+    padding-bottom: 72px !important;
+  }
+
+  .cr-practice-grid,
+  .cr-contact-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .cr-sticky-col {
+    position: static !important;
+    top: auto !important;
+  }
+
+  .cr-work-grid {
+    grid-template-columns: 1fr !important;
+    gap: 40px !important;
+  }
+  .cr-work-item {
+    margin-top: 0 !important;
+  }
+
+  .cr-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cr-detail-head {
+    padding: 16px 20px !important;
+  }
+  .cr-detail-body {
+    padding: 40px 20px 72px !important;
+  }
+  .cr-detail-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  footer.cr-section-pad {
+    padding: 40px 22px !important;
+    flex-direction: column !important;
+    text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .cr-hero-title {
+    font-size: clamp(26px, 9.5vw, 36px) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

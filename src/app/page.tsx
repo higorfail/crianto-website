@@ -131,7 +131,7 @@ function Plate({ ratio = "4 / 5", label, code, tone = "dark", style }: { ratio?:
 }
 
 /* ---------- scroll reveal ---------- */
-function Reveal({ children, delay = 0, style }: { children?: ReactNode; delay?: number; style?: CSSProperties }) {
+function Reveal({ children, delay = 0, style, className }: { children?: ReactNode; delay?: number; style?: CSSProperties; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -144,7 +144,7 @@ function Reveal({ children, delay = 0, style }: { children?: ReactNode; delay?: 
     return () => obs.disconnect();
   }, [seen]);
   return (
-    <div ref={ref} className="cr-reveal" data-seen={seen} style={{ "--cr-delay": `${delay}ms`, ...style } as CSSProperties}>
+    <div ref={ref} className={`cr-reveal${className ? ` ${className}` : ""}`} data-seen={seen} style={{ "--cr-delay": `${delay}ms`, ...style } as CSSProperties}>
       {children}
     </div>
   );
@@ -177,7 +177,7 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className={s ? "cr-glass" : undefined} style={{
+    <header className={`cr-nav${s ? " cr-glass" : ""}`} style={{
       position: "fixed", top: s ? "14px" : "0", left: "50%", transform: "translateX(-50%)", zIndex: 100,
       width: s ? "min(920px, calc(100% - 48px))" : "100%",
       display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
@@ -190,7 +190,7 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
           <Logo variant="wordmark" size={19} />
         </a>
       </div>
-      <nav style={{ display: "flex", gap: "34px", justifySelf: "center" }}>
+      <nav className="cr-nav-links" style={{ display: "flex", gap: "34px", justifySelf: "center" }}>
         {["Estúdio", "Projetos", "Contato"].map((l) => (
           <a key={l} href="#" onClick={(e) => { e.preventDefault(); onNav(l); }} className="cr-link" style={{ fontFamily: "var(--font-text)", fontSize: "12px", fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--clear)", opacity: 0.85 }}>{l}</a>
         ))}
@@ -338,7 +338,7 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
     }
   });
   return (
-    <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 48px 80px", overflow: "hidden", background: "radial-gradient(140% 100% at 50% -10%, #10131e 0%, #0b0d13 55%, #07080c 100%)" }}>
+    <section className="cr-hero" style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 48px 80px", overflow: "hidden", background: "radial-gradient(140% 100% at 50% -10%, #10131e 0%, #0b0d13 55%, #07080c 100%)" }}>
       <HeroAurora />
       <GlassMark />
       {/* vinheta escura atrás do texto — garante leitura sobre o vidro */}
@@ -347,12 +347,12 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
       <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.045, backgroundImage: NOISE_URI, backgroundSize: "160px 160px" }} />
 
       <div ref={contentRef} style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "0", maxWidth: "720px", willChange: "transform, opacity" }}>
-        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: "clamp(30px,4.8vw,68px)", lineHeight: 1.04, letterSpacing: "-0.035em", color: "var(--clear)", margin: 0, whiteSpace: "nowrap", textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>
+        <h1 className="cr-hero-title" style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: "clamp(30px,4.8vw,68px)", lineHeight: 1.04, letterSpacing: "-0.035em", color: "var(--clear)", margin: 0, whiteSpace: "nowrap", textShadow: "0 2px 40px rgba(10,12,17,0.65)" }}>
           <span className="cr-line-mask"><span className="cr-line" style={{ animationDelay: "180ms" }}>Visual Intelligence for Launches</span></span>
         </h1>
 
         <div className="cr-line-mask"><div className="cr-line" style={{ animationDelay: "420ms" }}>
-          <p style={{ fontFamily: "var(--font-text)", fontSize: "clamp(12.5px,1.5vw,15px)", lineHeight: 1.6, color: "rgba(238,232,225,0.72)", whiteSpace: "nowrap", margin: "12px 0 0" }}>
+          <p className="cr-hero-sub" style={{ fontFamily: "var(--font-text)", fontSize: "clamp(12.5px,1.5vw,15px)", lineHeight: 1.6, color: "rgba(238,232,225,0.72)", whiteSpace: "nowrap", margin: "12px 0 0" }}>
             Branding, imagem e narrativa para lançamentos imobiliários premium.
           </p>
         </div></div>
@@ -372,10 +372,10 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
    ============================================================ */
 function PracticeSection() {
   return (
-    <section style={{ padding: "120px 48px", borderTop: "1px solid var(--border-hairline)" }}>
+    <section className="cr-section-pad" style={{ padding: "120px 48px", borderTop: "1px solid var(--border-hairline)" }}>
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.4fr)", gap: "clamp(40px,6vw,100px)", alignItems: "start" }}>
-          <Reveal style={{ position: "sticky", top: "120px", display: "flex", flexDirection: "column", gap: "24px", alignItems: "flex-start" }}>
+        <div className="cr-practice-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.4fr)", gap: "clamp(40px,6vw,100px)", alignItems: "start" }}>
+          <Reveal className="cr-sticky-col" style={{ position: "sticky", top: "120px", display: "flex", flexDirection: "column", gap: "24px", alignItems: "flex-start" }}>
             <Eyebrow index={1}>O que fazemos</Eyebrow>
             <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(26px,2.8vw,42px)", lineHeight: 1.12, letterSpacing: "-0.02em", color: "var(--clear)", margin: 0, maxWidth: "16ch" }}>
               Um único olhar, da estratégia à imagem final.
@@ -425,15 +425,15 @@ function ParallaxPlate({ tone, code, label }: { tone: Case["tone"]; code: string
 
 function Work({ onOpen }: { onOpen: (p: Case) => void }) {
   return (
-    <section style={{ padding: "120px 48px", borderTop: "1px solid var(--border-hairline)" }}>
+    <section className="cr-section-pad" style={{ padding: "120px 48px", borderTop: "1px solid var(--border-hairline)" }}>
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
         <Reveal style={{ display: "flex", flexDirection: "column", gap: "22px", alignItems: "flex-start", marginBottom: "56px" }}>
           <Eyebrow index={2}>Projetos</Eyebrow>
           <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(26px,2.8vw,42px)", letterSpacing: "-0.02em", color: "var(--clear)", lineHeight: 1.1, maxWidth: "20ch", margin: 0 }}>Lançamentos posicionados como arquitetura.</h2>
         </Reveal>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "32px 48px" }}>
+        <div className="cr-work-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "32px 48px" }}>
           {CASES.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 2) * 140} style={{ marginTop: i % 2 === 1 ? "64px" : "0" }}>
+            <Reveal key={p.id} delay={(i % 2) * 140} className="cr-work-item" style={{ marginTop: i % 2 === 1 ? "64px" : "0" }}>
             <div onClick={() => onOpen(p)} style={{ cursor: "pointer" }}
               onMouseEnter={(e) => { const img = e.currentTarget.querySelector<HTMLElement>("[data-img]"); if (img) img.style.transform = "scale(1.04)"; }}
               onMouseLeave={(e) => { const img = e.currentTarget.querySelector<HTMLElement>("[data-img]"); if (img) img.style.transform = "scale(1)"; }}>
@@ -472,9 +472,9 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
     );
   };
   return (
-    <section ref={formRef as RefObject<HTMLElement>} style={{ padding: "120px 48px", background: "var(--onyx)", borderTop: "1px solid var(--border-hairline)" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.1fr)", gap: "clamp(48px,7vw,110px)", maxWidth: "1200px", margin: "0 auto", alignItems: "start" }}>
-        <Reveal style={{ position: "sticky", top: "120px" }}>
+    <section ref={formRef as RefObject<HTMLElement>} className="cr-section-pad" style={{ padding: "120px 48px", background: "var(--onyx)", borderTop: "1px solid var(--border-hairline)" }}>
+      <div className="cr-contact-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.1fr)", gap: "clamp(48px,7vw,110px)", maxWidth: "1200px", margin: "0 auto", alignItems: "start" }}>
+        <Reveal className="cr-sticky-col" style={{ position: "sticky", top: "120px" }}>
           <Eyebrow index={3} style={{ marginBottom: "26px" }}>Contato</Eyebrow>
           <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(28px,3vw,46px)", letterSpacing: "-0.02em", color: "var(--clear)", lineHeight: 1.08, margin: 0, maxWidth: "13ch" }}>Conte sobre o lançamento.</h2>
           <div style={{ marginTop: "36px", fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "0.12em", color: "var(--text-faint)", lineHeight: 2.2 }}>
@@ -489,7 +489,7 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
               <p style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "26px", color: "var(--clear)", letterSpacing: "-0.01em" }}>Obrigado. Retornamos em breve.</p>
             </div>
           ) : (
-            <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "26px" }}>
+            <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="cr-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "26px" }}>
               {field("name", "Nome")}
               {field("email", "E-mail", "email")}
               {field("dev", "Empreendimento")}
@@ -539,7 +539,7 @@ const SOCIALS = [
 
 function Footer() {
   return (
-    <footer style={{ padding: "56px 48px", background: "var(--obsidian)", borderTop: "1px solid var(--border-hairline)" }}>
+    <footer className="cr-section-pad" style={{ padding: "56px 48px", background: "var(--obsidian)", borderTop: "1px solid var(--border-hairline)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "32px", flexWrap: "wrap", maxWidth: "1200px", margin: "0 auto" }}>
         <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="cr-logo" aria-label="Voltar ao topo">
           <Logo variant="wordmark" size={18} />
@@ -562,16 +562,16 @@ function Detail({ project, onClose }: { project: Case | null; onClose: () => voi
   if (!project) return null;
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 1100, background: "var(--obsidian)", overflowY: "auto" }}>
-      <div style={{ position: "sticky", top: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 48px", background: "rgba(12,14,20,0.9)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--border-hairline)" }}>
+      <div className="cr-detail-head" style={{ position: "sticky", top: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 48px", background: "rgba(12,14,20,0.9)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--border-hairline)" }}>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--text-muted)" }}>{project.code} · {project.cat}</span>
         <button onClick={onClose} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "var(--font-text)", fontSize: "12px", fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--clear)" }}>Fechar ✕</button>
       </div>
-      <div style={{ padding: "56px 48px 96px", maxWidth: "1100px", margin: "0 auto", textAlign: "center" }}>
+      <div className="cr-detail-body" style={{ padding: "56px 48px 96px", maxWidth: "1100px", margin: "0 auto", textAlign: "center" }}>
         <Eyebrow tone="onDark" style={{ marginBottom: "24px" }}>{project.place} · {project.year}</Eyebrow>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(36px,5vw,68px)", letterSpacing: "-0.025em", color: "var(--clear)", lineHeight: 1.0, margin: 0 }}>{project.title}</h1>
         <p style={{ fontFamily: "var(--font-text)", fontSize: "16px", lineHeight: 1.65, color: "var(--text-on-dark-muted)", maxWidth: "52ch", margin: "26px auto 0" }}>Identidade completa de lançamento — naming, sistema de marca e uma série de imagens que posicionaram o empreendimento antes da obra.</p>
         <div style={{ marginTop: "48px" }}><Plate ratio="16 / 9" tone={project.tone} code="PLATE 01" label={project.title} /></div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "32px", marginTop: "32px" }}>
+        <div className="cr-detail-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "32px", marginTop: "32px" }}>
           <Plate ratio="4 / 5" tone="dark" code="PLATE 02" label="Identidade" />
           <Plate ratio="4 / 5" tone="walnut" code="PLATE 03" label="Materialidade" />
         </div>

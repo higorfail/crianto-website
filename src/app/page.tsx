@@ -151,15 +151,6 @@ function Reveal({ children, delay = 0, style, className }: { children?: ReactNod
 }
 
 /* ---------- dados ---------- */
-type Case = { id: string; cat: string; title: string; place: string; year: string; code: string; tone: "dark" | "walnut" | "navy" };
-
-const CASES: Case[] = [
-  { id: "meridian", cat: "Residencial", title: "Meridian", place: "Balneário Camboriú", year: "2026", code: "PRJ-01", tone: "navy" },
-  { id: "caisnorte", cat: "Waterfront", title: "Cais Norte", place: "Itapema", year: "2025", code: "PRJ-02", tone: "walnut" },
-  { id: "atelier", cat: "Hospitality", title: "Atelier House", place: "Comporta, PT", year: "2025", code: "PRJ-03", tone: "dark" },
-  { id: "solar", cat: "Residencial", title: "Solar Nine", place: "Madrid, ES", year: "2024", code: "PRJ-04", tone: "walnut" },
-];
-
 /* O que fazemos + como trabalhamos, fundidos: cada disciplina carrega seu método */
 const PRACTICE = [
   { n: 1, t: "Branding & Identidade", d: "Da imersão ao sistema visual — naming, tipografia e marca desenhados para o padrão do produto." },
@@ -191,7 +182,7 @@ function Nav({ onEnquire, onNav }: { onEnquire: () => void; onNav: (label: strin
         </a>
       </div>
       <nav className="cr-nav-links" style={{ display: "flex", gap: "34px", justifySelf: "center", gridColumn: 2 }}>
-        {["Estúdio", "Projetos", "Contato"].map((l) => (
+        {["Estúdio", "Contato"].map((l) => (
           <a key={l} href="#" onClick={(e) => { e.preventDefault(); onNav(l); }} className="cr-link" style={{ fontFamily: "var(--font-text)", fontSize: "12px", fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--clear)", opacity: 0.85 }}>{l}</a>
         ))}
       </nav>
@@ -328,7 +319,7 @@ function GlassMark() {
   );
 }
 
-function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void }) {
+function Hero({ onEnquire }: { onEnquire: () => void }) {
   const contentRef = useRef<HTMLDivElement>(null);
   useScrollFx((y, vh) => {
     const p = Math.min(1, y / vh);
@@ -359,7 +350,6 @@ function Hero({ onWork, onEnquire }: { onWork: () => void; onEnquire: () => void
 
         <div className="cr-line-mask" style={{ marginTop: "22px" }}><div className="cr-line" style={{ animationDelay: "560ms", display: "flex", gap: "12px", alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
           <Button onClick={onEnquire}>Entrar em contato</Button>
-          <Button variant="secondary" onClick={onWork}>Ver projetos →</Button>
         </div></div>
       </div>
     </section>
@@ -401,59 +391,6 @@ function PracticeSection() {
   );
 }
 
-/* ---------- projeto com parallax interno ---------- */
-function ParallaxPlate({ tone, code, label }: { tone: Case["tone"]; code: string; label: string }) {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  useScrollFx((_, vh) => {
-    const outer = outerRef.current, inner = innerRef.current;
-    if (!outer || !inner) return;
-    const r = outer.getBoundingClientRect();
-    const centered = (r.top + r.height / 2 - vh / 2) / vh;
-    inner.style.transform = `translate3d(0, ${centered * -9}%, 0)`;
-  });
-  return (
-    <div ref={outerRef} style={{ overflow: "hidden", borderRadius: "var(--radius-sm)" }}>
-      <div ref={innerRef} style={{ margin: "-7% 0", willChange: "transform" }}>
-        <div data-img style={{ transition: "transform var(--dur-reveal) var(--ease-standard)" }}>
-          <Plate ratio="16 / 11" tone={tone} code={code} label={label} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Work({ onOpen }: { onOpen: (p: Case) => void }) {
-  return (
-    <section className="cr-section-pad" style={{ padding: "120px 48px", borderTop: "1px solid var(--border-hairline)" }}>
-      <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-        <Reveal style={{ display: "flex", flexDirection: "column", gap: "22px", alignItems: "flex-start", marginBottom: "56px" }}>
-          <Eyebrow index={2}>Projetos</Eyebrow>
-          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(26px,2.8vw,42px)", letterSpacing: "-0.02em", color: "var(--clear)", lineHeight: 1.1, maxWidth: "20ch", margin: 0 }}>Lançamentos posicionados como arquitetura.</h2>
-        </Reveal>
-        <div className="cr-work-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "32px 48px" }}>
-          {CASES.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 2) * 140} className="cr-work-item" style={{ marginTop: i % 2 === 1 ? "64px" : "0" }}>
-            <div onClick={() => onOpen(p)} style={{ cursor: "pointer" }}
-              onMouseEnter={(e) => { const img = e.currentTarget.querySelector<HTMLElement>("[data-img]"); if (img) img.style.transform = "scale(1.04)"; }}
-              onMouseLeave={(e) => { const img = e.currentTarget.querySelector<HTMLElement>("[data-img]"); if (img) img.style.transform = "scale(1)"; }}>
-              <ParallaxPlate tone={p.tone} code={p.code} label={p.place} />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: "16px", gap: "16px" }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <span style={{ fontFamily: "var(--font-text)", fontSize: "11px", fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--text-muted)" }}>{p.cat} · {p.place}</span>
-                  <span style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "22px", letterSpacing: "-0.01em", color: "var(--clear)" }}>{p.title}</span>
-                </div>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-faint)" }}>{p.year}</span>
-              </div>
-            </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- contato ---------- */
 function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
   const [sent, setSent] = useState(false);
@@ -475,10 +412,10 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
     <section ref={formRef as RefObject<HTMLElement>} className="cr-section-pad" style={{ padding: "120px 48px", background: "var(--onyx)", borderTop: "1px solid var(--border-hairline)" }}>
       <div className="cr-contact-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.1fr)", gap: "clamp(48px,7vw,110px)", maxWidth: "1200px", margin: "0 auto", alignItems: "start" }}>
         <Reveal className="cr-sticky-col" style={{ position: "sticky", top: "120px" }}>
-          <Eyebrow index={3} style={{ marginBottom: "26px" }}>Contato</Eyebrow>
+          <Eyebrow index={2} style={{ marginBottom: "26px" }}>Contato</Eyebrow>
           <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(28px,3vw,46px)", letterSpacing: "-0.02em", color: "var(--clear)", lineHeight: 1.08, margin: 0, maxWidth: "13ch" }}>Conte sobre o lançamento.</h2>
           <div style={{ marginTop: "36px", fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "0.12em", color: "var(--text-faint)", lineHeight: 2.2 }}>
-            STUDIO@CRIANTO.CO<br />BALNEÁRIO CAMBORIÚ · BRASIL<br />ATENDIMENTO GLOBAL
+            <a href="mailto:criantoai@gmail.com" style={{ color: "inherit", textDecoration: "none" }}>CRIANTOAI@GMAIL.COM</a><br />BALNEÁRIO CAMBORIÚ · BRASIL<br />ATENDIMENTO GLOBAL
           </div>
         </Reveal>
         <Reveal delay={160} style={{ width: "100%" }}>
@@ -511,6 +448,7 @@ function Contact({ formRef }: { formRef: RefObject<HTMLElement | null> }) {
 const SOCIALS = [
   {
     name: "Instagram",
+    href: "https://www.instagram.com/criantoai",
     icon: (
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
         <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
@@ -520,15 +458,8 @@ const SOCIALS = [
     ),
   },
   {
-    name: "LinkedIn",
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.4 8.5h4.2V23H.4V8.5zM8.6 8.5h4v2h.06c.56-1.06 1.94-2.18 4-2.18 4.27 0 5.06 2.8 5.06 6.45V23h-4.2v-6.9c0-1.65-.03-3.77-2.3-3.77-2.3 0-2.65 1.8-2.65 3.65V23H8.6V8.5z" />
-      </svg>
-    ),
-  },
-  {
     name: "WhatsApp",
+    href: "https://wa.me/5547997140392",
     icon: (
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12.04 2C6.56 2 2.1 6.44 2.1 11.9c0 1.75.46 3.45 1.34 4.96L2 22l5.28-1.38a9.93 9.93 0 0 0 4.76 1.21h.01c5.47 0 9.93-4.44 9.93-9.9A9.85 9.85 0 0 0 12.04 2zm0 18.1h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.72-8.24 8.27-8.24a8.2 8.2 0 0 1 8.25 8.23c0 4.54-3.72 8.25-8.26 8.25zm4.52-6.17c-.25-.12-1.47-.72-1.7-.8-.22-.09-.39-.13-.55.12-.17.25-.64.8-.78.97-.15.16-.29.19-.54.06-.24-.12-1.05-.39-2-1.23-.73-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.34-.76-1.84-.2-.48-.4-.42-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z" />
@@ -549,7 +480,7 @@ function Footer() {
         </div>
         <div style={{ display: "flex", gap: "12px" }}>
           {SOCIALS.map((s) => (
-            <a key={s.name} href="#" onClick={(e) => e.preventDefault()} className="cr-social cr-glass" aria-label={s.name}>{s.icon}</a>
+            <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="cr-social cr-glass" aria-label={s.name}>{s.icon}</a>
           ))}
         </div>
       </div>
@@ -557,50 +488,22 @@ function Footer() {
   );
 }
 
-/* ---------- detalhe (overlay) ---------- */
-function Detail({ project, onClose }: { project: Case | null; onClose: () => void }) {
-  if (!project) return null;
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 1100, background: "var(--obsidian)", overflowY: "auto" }}>
-      <div className="cr-detail-head" style={{ position: "sticky", top: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 48px", background: "rgba(12,14,20,0.9)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--border-hairline)" }}>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--text-muted)" }}>{project.code} · {project.cat}</span>
-        <button onClick={onClose} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "var(--font-text)", fontSize: "12px", fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--clear)" }}>Fechar ✕</button>
-      </div>
-      <div className="cr-detail-body" style={{ padding: "56px 48px 96px", maxWidth: "1100px", margin: "0 auto", textAlign: "center" }}>
-        <Eyebrow tone="onDark" style={{ marginBottom: "24px" }}>{project.place} · {project.year}</Eyebrow>
-        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "clamp(36px,5vw,68px)", letterSpacing: "-0.025em", color: "var(--clear)", lineHeight: 1.0, margin: 0 }}>{project.title}</h1>
-        <p style={{ fontFamily: "var(--font-text)", fontSize: "16px", lineHeight: 1.65, color: "var(--text-on-dark-muted)", maxWidth: "52ch", margin: "26px auto 0" }}>Identidade completa de lançamento — naming, sistema de marca e uma série de imagens que posicionaram o empreendimento antes da obra.</p>
-        <div style={{ marginTop: "48px" }}><Plate ratio="16 / 9" tone={project.tone} code="PLATE 01" label={project.title} /></div>
-        <div className="cr-detail-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "32px", marginTop: "32px" }}>
-          <Plate ratio="4 / 5" tone="dark" code="PLATE 02" label="Identidade" />
-          <Plate ratio="4 / 5" tone="walnut" code="PLATE 03" label="Materialidade" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- página ---------- */
 export default function LandingPage() {
-  const [project, setProject] = useState<Case | null>(null);
   const formRef = useRef<HTMLElement>(null);
-  const workRef = useRef<HTMLDivElement>(null);
   const practiceRef = useRef<HTMLDivElement>(null);
   const to = (r: RefObject<HTMLElement | null>) => r.current && window.scrollTo({ top: r.current.offsetTop - 72, behavior: "smooth" });
   const onNav = (label: string) => {
     if (label === "Estúdio") to(practiceRef);
-    else if (label === "Projetos") to(workRef);
     else to(formRef);
   };
   return (
     <div className="crianto-dark" style={{ background: "var(--surface-page)" }}>
       <Nav onEnquire={() => to(formRef)} onNav={onNav} />
-      <Hero onWork={() => to(workRef)} onEnquire={() => to(formRef)} />
+      <Hero onEnquire={() => to(formRef)} />
       <div ref={practiceRef}><PracticeSection /></div>
-      <div ref={workRef}><Work onOpen={setProject} /></div>
       <Contact formRef={formRef} />
       <Footer />
-      <Detail project={project} onClose={() => setProject(null)} />
       <div className="cr-grain" aria-hidden />
     </div>
   );

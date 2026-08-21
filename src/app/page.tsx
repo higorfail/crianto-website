@@ -153,10 +153,10 @@ function Reveal({ children, delay = 0, style, className }: { children?: ReactNod
 /* ---------- dados ---------- */
 /* O que fazemos + como trabalhamos, fundidos: cada disciplina carrega seu método */
 const PRACTICE = [
-  { n: 1, t: "Branding & Identidade", d: "Da imersão ao sistema visual — naming, tipografia e marca desenhados para o padrão do produto." },
-  { n: 2, t: "Direção criativa & Narrativa", d: "O ponto de vista que posiciona o empreendimento antes dele existir, sustentado em cada peça." },
-  { n: 3, t: "Arquitetura de Visualização", d: "Imagens com a contenção de uma monografia de arquitetura, dirigidas pelo mesmo olhar editorial." },
-  { n: 4, t: "Imagem com IA & Lançamento", d: "Prática de imagem ágil e materiais de venda consistentes, do teaser à campanha." },
+  { n: 1, t: "Branding", d: "Estratégia, posicionamento, naming e identidade." },
+  { n: 2, t: "Experiência", d: "Sites, experiências digitais e interfaces." },
+  { n: 3, t: "Imagem", d: "Visualização arquitetônica, IA, motion e filme." },
+  { n: 4, t: "Lançamento", d: "Campanhas, marketing 360° e comunicação." },
 ];
 
 /* ---------- nav ---------- */

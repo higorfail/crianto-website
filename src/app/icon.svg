@@ -5,6 +5,11 @@
       .cls-1 {
         fill: #132344;
       }
+      @media (prefers-color-scheme: dark) {
+        .cls-1 {
+          fill: #ffffff;
+        }
+      }
     </style>
   </defs>
   <g id="Layer_1-2" data-name="Layer 1">

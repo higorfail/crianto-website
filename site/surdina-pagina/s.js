@@ -1,0 +1,16 @@
+const $=s=>document.querySelector(s),lg=$('#lg'),vo=$('#vo'),ab=$('#ab'),so=$('#so'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const e=20,L=150,R=34,gap=26,A=(r,x,y,s=1)=>`A${r} ${r} 0 0 ${s} ${x} ${y}`;
+function letras(H){const a=e/2,x0=a,x1=L-a,y0=a,y1=H-a,r=Math.min(R,(y1-y0)/2-.01),m=H/2,h=Math.min((m-a)/2,R),S=L*.95;
+return[[S,`M${S-a*.6} ${y0}H${a+h}${A(h,a,y0+h,0)}V${m-h}${A(h,a+h,m,0)}H${S-a-h}${A(h,S-a,m+h)}V${y1-h}${A(h,S-a-h,y1)}H${a*.6}`],[L,`M${x0} 0V${y1-r}${A(r,x0+r,y1,0)}H${x1-r}${A(r,x1,y1-r,0)}V0`],[L*.64,`M${x0} ${H}V${y0+r}${A(r,x0+r,y0)}H${L*.64}`],[L,`M${x0} ${y0}H${x1-r}${A(r,x1,y0+r)}V${y1-r}${A(r,x1-r,y1)}H${x0}Z`],[e,`M${x0} 0V${H}`],[L,`M${x0} ${H}V${y0+r}${A(r,x0+r,y0)}H${x1-r}${A(r,x1,y0+r)}V${H}`],[L,`M${x0} ${H}V${y0+r}${A(r,x0+r,y0)}H${x1-r}${A(r,x1,y0+r)}V${H}M${x0} ${H*.64}H${x1}`]]}
+const W=letras(100).reduce((s,l)=>s+l[0]+gap,-gap);lg.innerHTML='<path/>'.repeat(7);const P=[...lg.children];
+let alvo=0,q=0,mexeu=false,ctx,vol,vis=true;const c0=[197,29,36],c1=[18,17,16];
+function pinta(t){const w=lg.clientWidth||1,alto=(ab.clientHeight-($('#ct').offsetHeight+90)-60)/(w/W),H0=100+(1-q)*(Math.max(180,alto)-100);let x=0,mx=0;
+P.forEach((p,i)=>{const f=1-q,H=calmo?H0:H0*(1-.16*f*(.5+.5*Math.sin(t/90+i*1.9)*Math.sin(t/61+i))),l=letras(Math.max(100,H));p.setAttribute('d',l[i][1]);p.setAttribute('transform',`translate(${x} ${H0-Math.max(100,H)})`);x+=l[i][0]+gap});
+lg.setAttribute('viewBox',`0 0 ${W} ${H0}`);ab.style.background=`rgb(${c0.map((c,i)=>Math.round(c+(c1[i]-c)*q))})`;if(vol)vol.gain.setTargetAtTime(.32*(1-q)**2,ctx.currentTime,.05)}
+let ult=-1,n=0;function anda(t){n++;if(!mexeu&&t>1600){alvo=Math.min(1,(t-1600)/1500);alvo=alvo*alvo*(3-2*alvo);vo.value=alvo*1000}q+=(alvo-q)*.16;if(Math.abs(alvo-q)<.0005)q=alvo;if(vis&&(q<1||ult!==1))pinta(t);ult=q;requestAnimationFrame(anda)}
+vo.addEventListener('input',()=>{mexeu=true;alvo=vo.value/1000});vo.addEventListener('pointerdown',()=>mexeu=true);addEventListener('resize',()=>pinta(performance.now()));
+new IntersectionObserver(x=>{vis=x[0].isIntersecting;if(!vis&&ctx)ctx.suspend();else if(ctx&&so.ariaPressed==='true')ctx.resume()}).observe(ab);
+so.addEventListener('click',()=>{const liga=so.ariaPressed!=='true';so.ariaPressed=liga;so.textContent=liga?'Desligar o som':'Ligar o som';if(!ctx){ctx=new AudioContext();const b=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;const s=i/ctx.sampleRate;d[i]=v*3.2*(.7+.3*Math.sin(2*Math.PI*11*s))}const o=ctx.createBufferSource(),f=ctx.createBiquadFilter();o.buffer=b;o.loop=true;f.type='lowpass';f.frequency.value=1300;vol=ctx.createGain();vol.gain.value=0;o.connect(f).connect(vol).connect(ctx.destination);o.start()}
+if(liga){ctx.resume();if(q>.6){mexeu=true;alvo=.15;vo.value=150}pinta(performance.now())}else ctx.suspend()});
+const ob=new IntersectionObserver(x=>x.forEach(i=>{if(calmo)return;i.isIntersecting?i.target.play().catch(()=>{}):i.target.pause()}),{threshold:.2});document.querySelectorAll('#ru video').forEach(v=>ob.observe(v));
+pinta(0);requestAnimationFrame(anda);

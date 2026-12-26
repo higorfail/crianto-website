@@ -19,7 +19,7 @@ calmo.addEventListener('change', () => { quer = !calmo.matches; aplicar(); });
 aplicar();
 // Rodape: o codigo dos objetos so baixa quando a pessoa chega perto
 const queda = document.querySelector('.queda'), aqui = document.currentScript.src;
-if (queda) { const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); const s = document.createElement('script'); s.src = new URL('queda.js', aqui); document.head.append(s); }, { rootMargin: '900px 0px' }); o.observe(queda); }
+if (queda) { const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); const s = document.createElement('script'); s.src = new URL('queda.js', aqui); document.head.append(s); }, { rootMargin: '2400px 0px' }); o.observe(queda); }
 // Menu do celular: fecha ao escolher, ao clicar fora e no Esc
 const menu = document.querySelector('.menu');
 if (menu) {

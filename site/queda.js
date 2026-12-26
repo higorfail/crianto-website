@@ -17,9 +17,9 @@ const fig = {}; el.querySelectorAll('.ob').forEach((m) => { m.loading = 'eager';
 const frase = el.querySelector('.qf'), parado = () => document.documentElement.classList.contains('parou') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let en, alto = 0, B = [], W, H, raf = 0, ant = 0, ac = 0, T = 0, k = 0, peg = null, visto = false, quieto = 0, arrastou = false;
 const total = () => (W < 760 ? 8 : 12);
-function cria(i, y, ang) {
+function cria(i, y, ang, vy) {
   const n = L[i][0], c = K[n], w = Math.min(W, H * 1.75) * (W < 760 ? 1.75 : 1) * L[i][1], h = w / c.r, pts = c.h.map((p) => ({ x: p[0] * w, y: p[1] * h })), ce = Vertices.centre(pts);
-  const b = Bodies.fromVertices(W * X[i], y, [pts], { restitution: .22, friction: .55, frictionAir: .008, density: .0012 }); Body.setAngle(b, ang);
+  const b = Bodies.fromVertices(W * X[i], y, [pts], { restitution: .22, friction: .55, frictionAir: .008, density: .0012 }); Body.setAngle(b, ang); if (vy) Body.setVelocity(b, { x: 0, y: vy });
   const m = fig[n]; m.style.width = w + 'px'; m.style.height = h + 'px'; m.style.transformOrigin = ce.x + 'px ' + ce.y + 'px'; m.style.opacity = 1;
   Composite.add(en.world, b); B.push({ b, m, cx: ce.x, cy: ce.y });
 }
@@ -34,7 +34,7 @@ function letras() {
 }
 function monta() {
   W = el.clientWidth; H = el.clientHeight; const f = document.getElementById('contato'); alto = f ? f.offsetHeight : 0; el.style.overflow = 'visible'; el.style.clipPath = 'inset(' + -alto + 'px 0 0 0)'; B.forEach((o) => { o.m.style.opacity = 0; }); B = []; peg = null; k = 0; ac = 0; T = 0; quieto = 0;
-  en = Engine.create({ gravity: { y: 1.15 }, positionIterations: 10, velocityIterations: 8 }); const p = { isStatic: true };
+  en = Engine.create({ gravity: { y: 1.9 }, positionIterations: 10, velocityIterations: 8 }); const p = { isStatic: true };
   Composite.add(en.world, [...letras(), Bodies.rectangle(-60, H / 2 - 2500, 120, H + 6000, p), Bodies.rectangle(W + 60, H / 2 - 2500, 120, H + 6000, p), Bodies.rectangle(W / 2, H + 26, W, 60, p)]);
 }
 const pinta = () => B.forEach((o) => { const p = o.b.position; if (p.y > H + 400 || p.x < -300 || p.x > W + 300) { Body.setPosition(o.b, { x: W / 2, y: -200 }); Body.setVelocity(o.b, { x: 0, y: 0 }); } o.m.style.transform = 'translate(' + (p.x - o.cx) + 'px,' + (p.y - o.cy) + 'px) rotate(' + o.b.angle + 'rad)'; });
@@ -44,7 +44,7 @@ function passo(t) {
   raf = 0; if (!visto) return;
   if (parado() && !peg) { if (k < total()) assenta(); return; }
   const d = Math.min(.05, (t - ant) / 1000 || 0); ant = t; T += d; ac += d;
-  if (k < total() && T > k * (W < 760 ? .13 : .22) + .05) { cria(k, -alto - W * .16, (k % 3 - 1) * .35); k++; }
+  if (k < total() && T > k * .06) { cria(k, -alto - W * .16, (k % 3 - 1) * .35, 9); k++; }
   while (ac >= 1 / 120) { Engine.update(en, 1000 / 120); ac -= 1 / 120; }
   pinta();
   quieto = k < total() || peg || B.some((o) => o.b.speed > .12 || Math.abs(o.b.angularSpeed) > .003) ? 0 : quieto + d;
@@ -62,6 +62,6 @@ el.addEventListener('pointermove', (e) => { if (peg) peg.pointA = pt(e); else if
 ['pointerup', 'pointercancel'].forEach((n) => el.addEventListener(n, () => { if (!peg) return; Composite.remove(en.world, peg); const b = peg.bodyB, v = b.velocity, q = Math.hypot(v.x, v.y); if (q > 38) Body.setVelocity(b, { x: v.x * 38 / q, y: v.y * 38 / q }); peg = null; el.classList.remove('peg'); }));
 el.addEventListener('click', (e) => { if (!en || arrastou || parado()) return; const p = pt(e); B.forEach((o) => { const q = o.b.position, dx = q.x - p.x, dy = q.y - p.y, D = Math.hypot(dx, dy) + 40, f = Math.min(26, 4200 / D); Body.setVelocity(o.b, { x: dx / D * f, y: dy / D * f - 9 }); }); roda(); });
 let espera; addEventListener('resize', () => { if (!en || Math.abs(el.clientWidth - W) < 5) return; clearTimeout(espera); espera = setTimeout(() => { monta(); roda(); }, 150); });
-document.fonts.ready.then(() => new IntersectionObserver((es) => { visto = es[es.length - 1].isIntersecting; if (visto) { if (!en || Math.abs(el.clientWidth - W) > 4) monta(); roda(); } }, { threshold: .3 }).observe(el));
+document.fonts.ready.then(() => new IntersectionObserver((es) => { visto = es[es.length - 1].isIntersecting; if (visto) { if (!en || Math.abs(el.clientWidth - W) > 4) monta(); roda(); } }, { threshold: .06 }).observe(el));
 }
 iniciaQueda(Matter);

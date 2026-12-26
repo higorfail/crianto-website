@@ -116,7 +116,12 @@ if(calmo){med();[.3,.68].forEach((p,i)=>{const f=fs[i];f.x=W*p;f.y=H*(i?.66:.36)
 // arrastar para cima rola a pagina; os trabalhos nascem ao redor do dedo enquanto ela passa
 let tx=0,ty=0,lado=0;t.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 t.addEventListener('touchmove',e=>{const c=e.touches[0],dx=c.clientX-tx,dy=c.clientY-ty;if(Math.abs(dy)<46||Math.abs(dx)>Math.abs(dy))return;tx=c.clientX;ty=c.clientY;ult=T;const r=t.getBoundingClientRect(),a=60+L*.64,b=H-L*.6,k0=lado++;solta(W*[.3,.7,.5,.26,.74][k0%5],a+(b-a)*[.5,.15,.9,.05,.65][k0%5],0,-Math.sign(dy))},{passive:true});
-t.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;andou=0;if(e.pointerType!=='mouse'&&!e.target.closest('.ras'))mexe(e,true)});t.addEventListener('pointermove',e=>{andou=Math.max(andou,Math.hypot(e.clientX-px,e.clientY-py));mexe(e,false)});t.addEventListener('click',e=>{if(andou>9&&e.detail&&!e.target.closest('.pe'))e.preventDefault()},true);
+// so abre o trabalho num toque de verdade: sem arrastar, com a pagina parada e o trabalho ja na tela
+let rolou = 0, tq = { x: 0, y: 0, em: 0, ok: false, d: 0 }; addEventListener('scroll', () => { rolou = performance.now(); }, { passive: true });
+t.addEventListener('pointerdown', (e) => { const n = performance.now(), r = e.target.closest('.ras'), f = r && fs.find((g) => g.d === r); tq = { x: e.clientX, y: e.clientY, em: n, d: 0, ok: n - rolou > 300 && !!f && T - f.t0 > .35 }; }, true);
+t.addEventListener('pointermove', (e) => { tq.d = Math.max(tq.d, Math.hypot(e.clientX - tq.x, e.clientY - tq.y)); }, true);
+t.addEventListener('click', (e) => { if (!e.detail || !e.target.closest('.ras')) return; const n = performance.now(); if (!tq.ok || tq.d > 8 || n - tq.em > 500 || rolou > tq.em) { e.preventDefault(); e.stopPropagation(); } }, true);
+t.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;andou=0;if(e.pointerType!=='mouse'&&!e.target.closest('.ras'))mexe(e,true)});t.addEventListener('pointermove',e=>{andou=Math.max(andou,Math.hypot(e.clientX-px,e.clientY-py));mexe(e,false)});
 med();addEventListener('resize',med);new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis){med();if(!roda){antes=performance.now();roda=requestAnimationFrame(q)}}}).observe(t)})();
 iniciaQueda(Matter);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const vo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause()}),{rootMargin:'80px'});document.querySelectorAll('.gr video,.ras video').forEach(v=>vo.observe(v))}
